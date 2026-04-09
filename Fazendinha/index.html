@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fazendinha Pro - Viciante</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-container">
+        <canvas id="game-canvas"></canvas>
+        <div id="ui-layer">
+            <div id="hud">
+                <div class="stat">💰 <span id="coin-count">0</span></div>
+                <div class="stat">⭐ Lvl: <span id="level-count">1</span></div>
+                <div class="stat">🕒 <span id="time-display">08:00</span></div>
+                <div class="stat" id="day-display">Dia 1</div>
+                <div id="xp-bar-container">
+                    <div id="xp-bar-fill"></div>
+                    <span id="xp-text">0/100</span>
+                </div>
+            </div>
+            <div id="inventory-bar"></div>
+            <div id="notifications"></div>
+            
+            <!-- Contextual Actions -->
+            <div id="action-prompt" class="hidden">
+                 <button id="shop-btn">🛒 Abrir Loja</button>
+            </div>
+        </div>
+
+        <!-- Shop Modal -->
+        <div id="shop-modal" class="hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>📦 Mercador Errante</h2>
+                    <button id="close-shop">✖</button>
+                </div>
+                <div id="shop-items-container">
+                    <!-- Shop items will be injected here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script loading in order to avoid module CORS issues -->
+    <script src="src/core/EventBus.js"></script>
+    <script src="src/core/AssetManager.js"></script>
+    <script src="src/models/PlantCatalog.js"></script>
+    <script src="src/models/GameModel.js"></script>
+    <script src="src/models/FarmGrid.js"></script>
+    <script src="src/models/Player.js"></script>
+    <script src="src/models/NPC.js"></script>
+    <script src="src/views/Renderer.js"></script>
+    <script src="src/views/UIManager.js"></script>
+    <script src="src/controllers/InputManager.js"></script>
+    <script src="src/systems/TimeSystem.js"></script>
+    <script src="src/systems/WeatherSystem.js"></script>
+    <script src="src/systems/SaveSystem.js"></script>
+    <script src="src/main.js"></script>
+</body>
+</html>

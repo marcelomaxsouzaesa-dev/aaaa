@@ -1,0 +1,478 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap');
+
+.hidden {
+    display: none !important;
+}
+
+:root {
+    --primary: #00E676;
+    --primary-dark: #00C853;
+    --accent: #FFD54F;
+    --soil: #5D4037;
+    --text: #ffffff;
+    --glass: rgba(15, 23, 42, 0.6);
+    --glass-bright: rgba(255, 255, 255, 0.15);
+    --glass-border: rgba(255, 255, 255, 0.2);
+    --drop-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+body,
+html {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #0F172A;
+    /* Dark base before canvas renders over it */
+    font-family: 'Outfit', sans-serif;
+    color: var(--text);
+    user-select: none;
+}
+
+#game-container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+}
+
+#game-canvas {
+    display: block;
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
+}
+
+#ui-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 24px;
+}
+
+#hud {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    pointer-events: auto;
+}
+
+.stat {
+    background: var(--glass);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    padding: 12px 24px;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 800;
+    font-size: 1.3rem;
+    box-shadow: var(--drop-shadow);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    color: #F8FAFC;
+}
+
+.stat:hover {
+    transform: scale(1.05) translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.4);
+}
+
+#xp-bar-container {
+    background: var(--glass);
+    backdrop-filter: blur(12px);
+    width: 300px;
+    height: 30px;
+    border-radius: 9999px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--drop-shadow);
+}
+
+#xp-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #10B981, #34D399);
+    width: 0%;
+    transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 0 10px rgba(52, 211, 153, 0.5);
+}
+
+#xp-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1rem;
+    font-weight: 800;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+    letter-spacing: 1px;
+}
+
+#inventory-bar {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    /* Center the hotbar like pro games */
+    display: flex;
+    gap: 15px;
+    background: rgba(15, 23, 42, 0.7);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    padding: 16px;
+    border-radius: 32px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    pointer-events: none;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.inventory-slot {
+    width: 80px;
+    height: 80px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+    pointer-events: auto;
+    border: 1px solid transparent;
+}
+
+.inventory-slot:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateY(-8px) scale(1.05);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.inventory-slot.active {
+    background: rgba(255, 255, 255, 0.15);
+    box-shadow: 0 0 25px rgba(255, 255, 255, 0.1);
+    border-color: white;
+    transform: translateY(-10px) scale(1.1);
+}
+
+.slot-icon {
+    font-size: 2rem;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+}
+
+.slot-name {
+    font-size: 0.75rem;
+    font-weight: 600;
+    opacity: 0.9;
+    margin-top: 6px;
+    letter-spacing: 0.5px;
+}
+
+.slot-count {
+    position: absolute;
+    top: 6px;
+    right: 10px;
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: var(--text);
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+#action-prompt {
+    position: absolute;
+    bottom: 160px;
+    left: 50%;
+    transform: translateX(-50%);
+    pointer-events: auto;
+    animation: float 3s ease-in-out infinite;
+}
+
+#shop-btn {
+    background: linear-gradient(135deg, #6366F1, #8B5CF6);
+    color: white;
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 1.2rem;
+    padding: 15px 30px;
+    border: none;
+    border-radius: 9999px;
+    cursor: pointer;
+    box-shadow: 0 10px 20px rgba(99, 102, 241, 0.4), inset 0 2px 0 rgba(255, 255, 255, 0.2);
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+#shop-btn:hover {
+    transform: scale(1.05) translateY(-2px);
+    box-shadow: 0 15px 25px rgba(99, 102, 241, 0.6), inset 0 2px 0 rgba(255, 255, 255, 0.3);
+}
+
+#shop-modal {
+    position: absolute;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.7);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    pointer-events: auto;
+    opacity: 1;
+    transition: opacity 0.3s ease;
+}
+
+#shop-modal.hidden {
+    display: none !important;
+}
+
+.modal-content {
+    background: rgba(30, 41, 59, 0.7);
+    backdrop-filter: blur(24px);
+    width: 85%;
+    max-width: 1000px;
+    height: 85vh;
+    border-radius: 32px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    flex-direction: column;
+    padding: 40px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 20px;
+}
+
+.modal-header h2 {
+    margin: 0;
+    font-size: 2.2rem;
+    font-weight: 800;
+    background: linear-gradient(to right, #60A5FA, #A78BFA);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+#close-shop {
+    background: rgba(239, 68, 68, 0.1);
+    color: #EF4444;
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#close-shop:hover {
+    background: #EF4444;
+    color: white;
+    transform: rotate(90deg);
+}
+
+#shop-items-container {
+    flex: 1;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 25px;
+    padding: 10px;
+    padding-right: 20px;
+}
+
+#shop-items-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+#shop-items-container::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+}
+
+#shop-items-container::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+}
+
+.shop-item {
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 24px;
+    padding: 30px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.shop-item::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, transparent 100%);
+    opacity: 0;
+    transition: 0.3s;
+}
+
+.shop-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+    transform: translateY(-8px);
+    border-color: rgba(255, 255, 255, 0.2);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+}
+
+.shop-item:hover::before {
+    opacity: 1;
+}
+
+.item-rarity-tag {
+    font-size: 0.75rem;
+    padding: 4px 12px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.item-price {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--accent);
+    margin: 20px 0;
+    background: rgba(0, 0, 0, 0.2);
+    padding: 8px 20px;
+    border-radius: 12px;
+}
+
+.buy-btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    border: none;
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 1.1rem;
+    background: #10B981;
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.buy-btn:hover:not(:disabled) {
+    background: #059669;
+    transform: scale(1.02);
+}
+
+.buy-btn:disabled {
+    background: #475569;
+    color: #94A3B8;
+    cursor: not-allowed;
+}
+
+@keyframes float {
+
+    0%,
+    100% {
+        transform: translate(-50%, 0);
+    }
+
+    50% {
+        transform: translate(-50%, -15px);
+    }
+}
+
+/* Notifications */
+#notifications {
+    position: absolute;
+    bottom: 160px;
+    right: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 15px;
+    pointer-events: none;
+}
+
+.notification {
+    background: rgba(15, 23, 42, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    padding: 15px 25px;
+    border-radius: 16px;
+    color: #F8FAFC;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+    font-size: 1.1rem;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    animation: slideInCustom 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    transform-origin: right center;
+}
+
+.notification.success {
+    border-left: 5px solid #10B981;
+}
+
+.notification.error {
+    border-left: 5px solid #EF4444;
+}
+
+.notification.warning {
+    border-left: 5px solid #F59E0B;
+}
+
+.notification.info {
+    border-left: 5px solid #3B82F6;
+}
+
+.notification.fade-out {
+    animation: slideOutCustom 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes slideInCustom {
+    from {
+        transform: translateX(100px) scale(0.9);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0) scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes slideOutCustom {
+    from {
+        transform: translateX(0) scale(1);
+        opacity: 1;
+    }
+
+    to {
+        transform: translateX(50px) scale(0.9);
+        opacity: 0;
+    }
+}
